@@ -1,0 +1,622 @@
+{
+  "info": {
+    "name": "PotterTravis_Assignment8_PostmanCollection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gatewayUrl",
+      "value": "http://localhost:8072"
+    },
+    {
+      "key": "organizationId",
+      "value": "d898a142-de44-466c-8c88-9ceb2c2429d3"
+    },
+    {
+      "key": "licenseId",
+      "value": "f2a9c9d4-d2c0-44fa-97fe-724d77173c62"
+    }
+  ],
+  "item": [
+    {
+      "name": "Step 3 - Automated mapping (requires discovery.locator enabled)",
+      "item": [
+        {
+          "name": "Gateway routes (shows ReactiveCompositeDiscoveryClient_* routes)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().map(r => r.route_id);",
+                  "console.log('route ids:', ids.join(', '));",
+                  "pm.test('Has auto-generated organization route', () => pm.expect(ids).to.include('ReactiveCompositeDiscoveryClient_ORGANIZATION-SERVICE'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayUrl}}/actuator/gateway/routes",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "gateway",
+                "routes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Organization via /organization-service",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayUrl}}/organization-service/v1/organization/{{organizationId}}",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "organization-service",
+                "v1",
+                "organization",
+                "{{organizationId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "License via /licensing-service",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayUrl}}/licensing-service/v1/organization/{{organizationId}}/license/{{licenseId}}",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "licensing-service",
+                "v1",
+                "organization",
+                "{{organizationId}}",
+                "license",
+                "{{licenseId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Step 4 - Manual mapping (locator removed)",
+      "item": [
+        {
+          "name": "Gateway routes (manual routes only)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().map(r => r.route_id);",
+                  "console.log('route ids:', ids.join(', '));",
+                  "pm.test('No auto-generated routes', () => pm.expect(ids.filter(i => i.startsWith('ReactiveCompositeDiscoveryClient_'))).to.have.lengthOf(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayUrl}}/actuator/gateway/routes",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "gateway",
+                "routes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Organization via manual route /organization",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayUrl}}/organization/v1/organization/{{organizationId}}",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "organization",
+                "v1",
+                "organization",
+                "{{organizationId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "License via manual route /license",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayUrl}}/license/v1/organization/{{organizationId}}/license/{{licenseId}}",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "license",
+                "v1",
+                "organization",
+                "{{organizationId}}",
+                "license",
+                "{{licenseId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Automatic route /organization-service is gone (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayUrl}}/organization-service/v1/organization/{{organizationId}}",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "organization-service",
+                "v1",
+                "organization",
+                "{{organizationId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Step 5 - Dynamic reload (after adding /org and /lic routes to gateway-server.yml)",
+      "item": [
+        {
+          "name": "1. Gateway routes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().map(r => r.route_id);",
+                  "console.log('route ids:', ids.join(', '));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayUrl}}/actuator/gateway/routes",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "gateway",
+                "routes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. POST /actuator/refresh (re-fetch config from config server)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayUrl}}/actuator/refresh",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "refresh"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. POST /actuator/gateway/refresh (rebuild route table)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayUrl}}/actuator/gateway/refresh",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "gateway",
+                "refresh"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. Gateway routes again (new routes appear)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().map(r => r.route_id);",
+                  "console.log('route ids:', ids.join(', '));",
+                  "pm.test('Has /org and /lic routes', () => pm.expect(ids).to.include.members(['organization-service-short','licensing-service-short']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayUrl}}/actuator/gateway/routes",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "gateway",
+                "routes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "New route /org",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayUrl}}/org/v1/organization/{{organizationId}}",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "org",
+                "v1",
+                "organization",
+                "{{organizationId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "New route /lic",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayUrl}}/lic/v1/organization/{{organizationId}}/license/{{licenseId}}",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "lic",
+                "v1",
+                "organization",
+                "{{organizationId}}",
+                "license",
+                "{{licenseId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Step 6 - Pre-filter & Post-filter (correlation ID)",
+      "item": [
+        {
+          "name": "No tmx-correlation-id sent -> pre-filter generates one",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response has tmx-correlation-id header (post-filter)', () => pm.expect(pm.response.headers.has('tmx-correlation-id')).to.be.true);",
+                  "console.log('generated id:', pm.response.headers.get('tmx-correlation-id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Check the gateway log: TrackingFilter 'generated in tracking filter'.",
+            "url": {
+              "raw": "{{gatewayUrl}}/org/v1/organization/{{organizationId}}",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "org",
+                "v1",
+                "organization",
+                "{{organizationId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "tmx-correlation-id sent -> pre-filter keeps it, post-filter returns it",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Same id returned', () => pm.expect(pm.response.headers.get('tmx-correlation-id')).to.eql(pm.request.headers.get('tmx-correlation-id')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "tmx-correlation-id",
+                "value": "e3f6a72b-7d6c-41da-ac12-fb30fcd1e547"
+              }
+            ],
+            "description": "Check the gateway log: TrackingFilter 'found in tracking filter'.",
+            "url": {
+              "raw": "{{gatewayUrl}}/org/v1/organization/{{organizationId}}",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "org",
+                "v1",
+                "organization",
+                "{{organizationId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Step 7 - Route to Google",
+      "item": [
+        {
+          "name": "/google -> www.google.com",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Google/Arizona responded (any 2xx or 3xx response is acceptable)', () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test('Response has tmx-correlation-id header (post-filter)', () => pm.expect(pm.response.headers.has('tmx-correlation-id')).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayUrl}}/google",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "google"
+              ]
+            }
+          }
+        },
+        {
+          "name": "/pacman -> google search 'pacman google'",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Google/Arizona responded (any 2xx or 3xx response is acceptable)', () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test('Response has tmx-correlation-id header (post-filter)', () => pm.expect(pm.response.headers.has('tmx-correlation-id')).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayUrl}}/pacman",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "pacman"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Step 8 - Route to arizona.edu",
+      "item": [
+        {
+          "name": "/arizona -> www.arizona.edu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Google/Arizona responded (any 2xx or 3xx response is acceptable)', () => pm.expect(pm.response.code).to.be.below(400));",
+                  "pm.test('Response has tmx-correlation-id header (post-filter)', () => pm.expect(pm.response.headers.has('tmx-correlation-id')).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{gatewayUrl}}/arizona",
+              "host": [
+                "{{gatewayUrl}}"
+              ],
+              "path": [
+                "arizona"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

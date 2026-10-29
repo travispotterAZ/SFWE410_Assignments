@@ -15,6 +15,11 @@ spring:
   cloud:
     loadbalancer.ribbon.enabled: false
     gateway:
+        # Step 3 - automated route mapping via service discovery.
+        # Uncomment these 3 lines to enable /<eureka-service-id>/** routes
+        #discovery.locator:
+        #  enabled: true
+        #  lowerCaseServiceId: true
         routes:
         - id: organization-service
           uri: lb://organization-service
@@ -28,6 +33,37 @@ spring:
           - Path=/license/**
           filters:
           - RewritePath=/license/(?<path>.*), /$\{path}
+        #- id: organization-service-short
+        #  uri: lb://organization-service
+        #  predicates:
+        #  - Path=/org/**
+        #  filters:
+        #  - RewritePath=/org/(?<path>.*), /$\{path}
+        #- id: licensing-service-short
+        #  uri: lb://licensing-service
+        #  predicates:
+        #  - Path=/lic/**
+        #  filters:
+        #  - RewritePath=/lic/(?<path>.*), /$\{path}
+        - id: google
+          uri: https://www.google.com
+          predicates:
+          - Path=/google/**
+          filters:
+          - RewritePath=/google/?(?<path>.*), /$\{path}
+        - id: arizona
+          uri: https://www.arizona.edu
+          predicates:
+          - Path=/arizona/**
+          filters:
+          - RewritePath=/arizona/?(?<path>.*), /$\{path}
+        - id: google-pacman
+          uri: https://www.google.com
+          predicates:
+          - Path=/pacman
+          filters:
+          - SetPath=/search
+          - AddRequestParameter=q, pacman+google
 
 
        
