@@ -8,19 +8,18 @@ server:
   port: 8070
 eureka:
   instance:
-    hostname: eurekaserver
+    preferIpAddress: false
   client:
-    registerWithEureka: false
-    fetchRegistry: false
+    # Peers register with and replicate from each other (HA cluster)
+    registerWithEureka: true
+    fetchRegistry: true
     serviceUrl:
-      defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka/
+      defaultZone: http://eurekaserver:8070/eureka/,http://eurekaserver2:8070/eureka/,http://eurekaserver3:8070/eureka/
   server:
     waitTimeInMsWhenSyncEmpty: 5
-      
-      
+
 management:
   endpoints:
     web:
       exposure:
         include: "*"
-   

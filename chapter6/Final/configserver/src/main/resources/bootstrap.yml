@@ -3,15 +3,17 @@ spring:
     name: config-server
   profiles:
     active:
-    - native
+    - composite
   cloud:
     config:
       server:
-        native:
-          search-locations: classpath:/config
-        #git:
-         #   uri: https://github.com/ihuaylupo/config.git
-         #   searchPaths: licensingservice
+        # Composite: local classpath config wins, GitHub repo supplies the rest
+        composite:
+          - type: native
+            search-locations: classpath:/config
+          - type: git
+            uri: https://github.com/ihuaylupo/config.git
+            searchPaths: licensingservice
     
 server:
   port: 8071

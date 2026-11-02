@@ -34,15 +34,47 @@ services:
     image: ostock/eurekaserver:0.0.1-SNAPSHOT
     ports:
       - "8070:8070"
+    environment:
+      SPRING_PROFILES_ACTIVE: "peer1"
     depends_on:
       database:
         condition: service_healthy
       configserver:
-        condition: service_started  
+        condition: service_started
     networks:
       backend:
         aliases:
           - "eurekaserver"
+  eurekaserver2:
+    image: ostock/eurekaserver:0.0.1-SNAPSHOT
+    ports:
+      - "8170:8070"
+    environment:
+      SPRING_PROFILES_ACTIVE: "peer2"
+    depends_on:
+      database:
+        condition: service_healthy
+      configserver:
+        condition: service_started
+    networks:
+      backend:
+        aliases:
+          - "eurekaserver2"
+  eurekaserver3:
+    image: ostock/eurekaserver:0.0.1-SNAPSHOT
+    ports:
+      - "8270:8070"
+    environment:
+      SPRING_PROFILES_ACTIVE: "peer3"
+    depends_on:
+      database:
+        condition: service_healthy
+      configserver:
+        condition: service_started
+    networks:
+      backend:
+        aliases:
+          - "eurekaserver3"
   licensingservice:
     image: ostock/licensing-service:0.0.3-SNAPSHOT
     environment:
