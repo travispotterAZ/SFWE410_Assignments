@@ -1,0 +1,939 @@
+{
+  "info": {
+    "name": "PotterTravis_Assignment9_PostmanCollection",
+    "description": "Assignment 9. Step3_Tests: walkthrough with the original ostock client and users (9.3.5, 9.4.3). Step4: the same tests against the new ds-ostock client and ds-ostock-admin / ds-ostock-user roles. Run the token folder first in each group; tokens expire after 5 minutes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Step3_Tests",
+      "item": [
+        {
+          "name": "Step3.5_O-stock_keycloak_tokens",
+          "item": [
+            {
+              "name": "Get Token - admin1 (ostock-admin)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test('Has access_token', () => pm.expect(body.access_token).to.be.a('string'));",
+                      "pm.collectionVariables.set('admin_access_token', body.access_token);",
+                      "pm.collectionVariables.set('admin_refresh_token', body.refresh_token);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{client_id}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{client_secret}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/x-www-form-urlencoded"
+                  }
+                ],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "grant_type",
+                      "value": "password",
+                      "type": "text"
+                    },
+                    {
+                      "key": "username",
+                      "value": "{{admin_username}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{admin_password}}",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{keycloak_url}}/auth/realms/{{realm}}/protocol/openid-connect/token",
+                  "host": [
+                    "{{keycloak_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "realms",
+                    "{{realm}}",
+                    "protocol",
+                    "openid-connect",
+                    "token"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Token - user1 (ostock-user)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test('Has access_token', () => pm.expect(body.access_token).to.be.a('string'));",
+                      "pm.collectionVariables.set('user_access_token', body.access_token);",
+                      "pm.collectionVariables.set('user_refresh_token', body.refresh_token);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{client_id}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{client_secret}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/x-www-form-urlencoded"
+                  }
+                ],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "grant_type",
+                      "value": "password",
+                      "type": "text"
+                    },
+                    {
+                      "key": "username",
+                      "value": "{{user_username}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{user_password}}",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{keycloak_url}}/auth/realms/{{realm}}/protocol/openid-connect/token",
+                  "host": [
+                    "{{keycloak_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "realms",
+                    "{{realm}}",
+                    "protocol",
+                    "openid-connect",
+                    "token"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step3.6_Org_Endpoint_Auth_Access",
+          "item": [
+            {
+              "name": "GET organization - no token (401)",
+              "description": "No Authorization header: expect 401 Unauthorized.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{org_url}}/v1/organization/{{org_id}}",
+                  "host": [
+                    "{{org_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "organization",
+                    "{{org_id}}"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              }
+            },
+            {
+              "name": "GET organization - user1 token (200)",
+              "description": "Bearer token for user1 (ostock-user): expect 200.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Returns the organization', () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('org_id')));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{org_url}}/v1/organization/{{org_id}}",
+                  "host": [
+                    "{{org_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "organization",
+                    "{{org_id}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{user_access_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "GET organization - admin1 token (200)",
+              "description": "Bearer token for admin1 (ostock-admin): expect 200.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Returns the organization', () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('org_id')));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{org_url}}/v1/organization/{{org_id}}",
+                  "host": [
+                    "{{org_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "organization",
+                    "{{org_id}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_access_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step3.7_Org_Delete_Admin_Only",
+          "item": [
+            {
+              "name": "Setup - POST throwaway organization (admin1)",
+              "description": "Creates a disposable organization so the DELETE tests do not remove seed data. Saves its id to delete_org_id.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "pm.collectionVariables.set('delete_org_id', pm.response.json().id);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_access_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Throwaway Org\",\n  \"contactName\": \"Delete Test\",\n  \"contactEmail\": \"delete@test.com\",\n  \"contactPhone\": \"000000000\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{org_url}}/v1/organization",
+                  "host": [
+                    "{{org_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "organization"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "DELETE organization - user1 token (403)",
+              "description": "user1 has only the USER role: expect 403 Forbidden.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{user_access_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{org_url}}/v1/organization/{{delete_org_id}}",
+                  "host": [
+                    "{{org_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "organization",
+                    "{{delete_org_id}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "DELETE organization - admin1 token (204)",
+              "description": "admin1 has the ADMIN role: expect 204 No Content.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 204', () => pm.response.to.have.status(204));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{admin_access_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{org_url}}/v1/organization/{{delete_org_id}}",
+                  "host": [
+                    "{{org_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "organization",
+                    "{{delete_org_id}}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Step4",
+      "item": [
+        {
+          "name": "Step4.4_ds-ostock_keycloak_tokens",
+          "item": [
+            {
+              "name": "Get Token - ds-ostock-admin (ds-ostock-admin)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test('Has access_token', () => pm.expect(body.access_token).to.be.a('string'));",
+                      "pm.collectionVariables.set('ds_admin_access_token', body.access_token);",
+                      "pm.collectionVariables.set('ds_admin_refresh_token', body.refresh_token);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/x-www-form-urlencoded"
+                  }
+                ],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "grant_type",
+                      "value": "password",
+                      "type": "text"
+                    },
+                    {
+                      "key": "client_id",
+                      "value": "{{ds_client_id}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "username",
+                      "value": "{{ds_admin_username}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{ds_admin_password}}",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{keycloak_url}}/auth/realms/{{realm}}/protocol/openid-connect/token",
+                  "host": [
+                    "{{keycloak_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "realms",
+                    "{{realm}}",
+                    "protocol",
+                    "openid-connect",
+                    "token"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Token - ds-ostock-user (ds-ostock-user)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test('Has access_token', () => pm.expect(body.access_token).to.be.a('string'));",
+                      "pm.collectionVariables.set('ds_user_access_token', body.access_token);",
+                      "pm.collectionVariables.set('ds_user_refresh_token', body.refresh_token);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/x-www-form-urlencoded"
+                  }
+                ],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "grant_type",
+                      "value": "password",
+                      "type": "text"
+                    },
+                    {
+                      "key": "client_id",
+                      "value": "{{ds_client_id}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "username",
+                      "value": "{{ds_user_username}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{ds_user_password}}",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{keycloak_url}}/auth/realms/{{realm}}/protocol/openid-connect/token",
+                  "host": [
+                    "{{keycloak_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "realms",
+                    "{{realm}}",
+                    "protocol",
+                    "openid-connect",
+                    "token"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step4.5_Org_Endpoint_Auth_Access",
+          "item": [
+            {
+              "name": "GET organization - no token (401)",
+              "description": "No Authorization header: expect 401 Unauthorized.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 401', () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{org_url}}/v1/organization/{{org_id}}",
+                  "host": [
+                    "{{org_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "organization",
+                    "{{org_id}}"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              }
+            },
+            {
+              "name": "GET organization - ds-ostock-user token (200)",
+              "description": "Bearer token for ds-ostock-user: expect 200.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Returns the organization', () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('org_id')));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{org_url}}/v1/organization/{{org_id}}",
+                  "host": [
+                    "{{org_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "organization",
+                    "{{org_id}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{ds_user_access_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "GET organization - ds-ostock-admin token (200)",
+              "description": "Bearer token for ds-ostock-admin: expect 200.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('Returns the organization', () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('org_id')));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{org_url}}/v1/organization/{{org_id}}",
+                  "host": [
+                    "{{org_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "organization",
+                    "{{org_id}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{ds_admin_access_token}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step4.6_Org_Delete_Admin_Only",
+          "item": [
+            {
+              "name": "Setup - POST throwaway organization (ds-ostock-admin)",
+              "description": "Creates a disposable organization so the DELETE tests do not remove seed data. Saves its id to ds_delete_org_id.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "pm.collectionVariables.set('ds_delete_org_id', pm.response.json().id);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{ds_admin_access_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Throwaway Org\",\n  \"contactName\": \"Delete Test\",\n  \"contactEmail\": \"delete@test.com\",\n  \"contactPhone\": \"000000000\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{org_url}}/v1/organization",
+                  "host": [
+                    "{{org_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "organization"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "DELETE organization - ds-ostock-user token (403)",
+              "description": "ds-ostock-user lacks the admin role: expect 403 Forbidden.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{ds_user_access_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{org_url}}/v1/organization/{{ds_delete_org_id}}",
+                  "host": [
+                    "{{org_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "organization",
+                    "{{ds_delete_org_id}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "DELETE organization - ds-ostock-admin token (204)",
+              "description": "ds-ostock-admin has the admin role: expect 204 No Content.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 204', () => pm.response.to.have.status(204));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{ds_admin_access_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{org_url}}/v1/organization/{{ds_delete_org_id}}",
+                  "host": [
+                    "{{org_url}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "organization",
+                    "{{ds_delete_org_id}}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "keycloak_url",
+      "value": "http://keycloak:8080"
+    },
+    {
+      "key": "realm",
+      "value": "spmia-realm"
+    },
+    {
+      "key": "client_id",
+      "value": "ostock"
+    },
+    {
+      "key": "client_secret",
+      "value": "**********"
+    },
+    {
+      "key": "admin_username",
+      "value": "admin1"
+    },
+    {
+      "key": "admin_password",
+      "value": "admin1"
+    },
+    {
+      "key": "user_username",
+      "value": "user1"
+    },
+    {
+      "key": "user_password",
+      "value": "user1"
+    },
+    {
+      "key": "org_url",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "org_id",
+      "value": "e6a625cc-718b-48c2-ac76-1dfdff9a531e"
+    },
+    {
+      "key": "admin_access_token",
+      "value": ""
+    },
+    {
+      "key": "admin_refresh_token",
+      "value": ""
+    },
+    {
+      "key": "user_access_token",
+      "value": ""
+    },
+    {
+      "key": "user_refresh_token",
+      "value": ""
+    },
+    {
+      "key": "delete_org_id",
+      "value": ""
+    },
+    {
+      "key": "ds_client_id",
+      "value": "ds-ostock"
+    },
+    {
+      "key": "ds_admin_username",
+      "value": "ds-ostock-admin"
+    },
+    {
+      "key": "ds_admin_password",
+      "value": "dsadmin1"
+    },
+    {
+      "key": "ds_user_username",
+      "value": "ds-ostock-user"
+    },
+    {
+      "key": "ds_user_password",
+      "value": "dsuser1"
+    },
+    {
+      "key": "ds_admin_access_token",
+      "value": ""
+    },
+    {
+      "key": "ds_admin_refresh_token",
+      "value": ""
+    },
+    {
+      "key": "ds_user_access_token",
+      "value": ""
+    },
+    {
+      "key": "ds_user_refresh_token",
+      "value": ""
+    },
+    {
+      "key": "ds_delete_org_id",
+      "value": ""
+    }
+  ]
+}

@@ -101,10 +101,9 @@ services:
       - backend
 
   keycloak:
-    image: jboss/keycloak
+    image: quay.io/keycloak/keycloak:16.1.1
     restart: always
     environment:
-      KEYCLOAK_VERSION: 6.0.1
       KEYCLOAK_USER: admin
       KEYCLOAK_PASSWORD: admin
     volumes:
