@@ -1,0 +1,447 @@
+{
+	"info": {
+		"name": "Assignment 10 - Spring Cloud Stream, Kafka and Redis",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"description": "Chapter 10. Requires the docker-compose stack to be running. Folder 1 = Steps 5/6 (producer and consumer), Folder 2 = Step 7 (distributed caching). Kafka events and cache hits/misses are visible in the container logs (docker logs -f docker-licensingservice-1)."
+	},
+	"item": [
+		{
+			"name": "Steps 5-6: Message producer and consumer",
+			"item": [
+				{
+					"name": "1. Create organization (SAVE event)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{gateway}}/organization/v1/organization/",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"organization",
+								"v1",
+								"organization",
+								""
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Ostock\",\n  \"contactName\": \"Illary Huaylupo\",\n  \"contactEmail\": \"illaryhs@gmail.com\",\n  \"contactPhone\": \"888888888\"\n}"
+						},
+						"description": "Producer: organization-service publishes SAVE to Kafka. Expected log lines:\n organization-service: Sending Kafka message SAVE for Organization Id: <id>\n licensing-service: Received a SAVE event from the organization service for organization id <id>"
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', function(){ pm.response.to.have.status(200); });",
+									"var j = pm.response.json();",
+									"pm.test('Organization returned with an id', function(){ pm.expect(j.id).to.be.a('string'); });",
+									"pm.collectionVariables.set('orgId', j.id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "2. Get organization (GET event)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{gateway}}/organization/v1/organization/{{orgId}}",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"organization",
+								"v1",
+								"organization",
+								"{{orgId}}"
+							]
+						},
+						"description": "Expected licensing-service log: Received a GET event ..."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', function(){ pm.response.to.have.status(200); });",
+									"pm.test('Same organization', function(){ pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('orgId')); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "3. Update organization (UPDATE event)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{gateway}}/organization/v1/organization/{{orgId}}",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"organization",
+								"v1",
+								"organization",
+								"{{orgId}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": \"{{orgId}}\",\n  \"name\": \"Ostock Updated\",\n  \"contactName\": \"Illary Huaylupo\",\n  \"contactEmail\": \"illaryhs@gmail.com\",\n  \"contactPhone\": \"888888888\"\n}"
+						},
+						"description": "Expected licensing-service log: Received a UPDATE event ..."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', function(){ pm.response.to.have.status(200); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "4. Delete organization (DELETE event)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{gateway}}/organization/v1/organization/{{orgId}}",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"organization",
+								"v1",
+								"organization",
+								"{{orgId}}"
+							]
+						},
+						"description": "Expected licensing-service log: Received a DELETE event ..."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 204', function(){ pm.response.to.have.status(204); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Step 7: Distributed caching (Redis)",
+			"item": [
+				{
+					"name": "1. Reset: set organization name to 'Ostock' (UPDATE evicts cache)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{gateway}}/organization/v1/organization/{{seededOrgId}}",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"organization",
+								"v1",
+								"organization",
+								"{{seededOrgId}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": \"{{seededOrgId}}\",\n  \"name\": \"Ostock\",\n  \"contactName\": \"Illary Huaylupo\",\n  \"contactEmail\": \"illaryhs@gmail.com\",\n  \"contactPhone\": \"888888888\"\n}"
+						},
+						"description": "Makes the run repeatable. The UPDATE message makes licensing-service delete the organization from Redis."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', function(){ pm.response.to.have.status(200); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "2. License GET - cache MISS",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{gateway}}/license/v1/organization/{{seededOrgId}}/license/{{licenseId}}/rest",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"license",
+								"v1",
+								"organization",
+								"{{seededOrgId}}",
+								"license",
+								"{{licenseId}}",
+								"rest"
+							]
+						},
+						"description": "licensing-service log: Unable to locate organization from the redis cache. The organization is fetched from organization-service and saved in Redis."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', function(){ pm.response.to.have.status(200); });",
+									"var j = pm.response.json();",
+									"pm.test('organizationName is \"Ostock\"', function(){ pm.expect(j.organizationName).to.eql('Ostock'); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "3. License GET - cache HIT",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{gateway}}/license/v1/organization/{{seededOrgId}}/license/{{licenseId}}/rest",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"license",
+								"v1",
+								"organization",
+								"{{seededOrgId}}",
+								"license",
+								"{{licenseId}}",
+								"rest"
+							]
+						},
+						"description": "licensing-service log: I have successfully retrieved an organization ... from the redis cache"
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', function(){ pm.response.to.have.status(200); });",
+									"var j = pm.response.json();",
+									"pm.test('organizationName is \"Ostock\"', function(){ pm.expect(j.organizationName).to.eql('Ostock'); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "4. Rename organization to 'Ostock Distributed Cache'",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{gateway}}/organization/v1/organization/{{seededOrgId}}",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"organization",
+								"v1",
+								"organization",
+								"{{seededOrgId}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": \"{{seededOrgId}}\",\n  \"name\": \"Ostock Distributed Cache\",\n  \"contactName\": \"Illary Huaylupo\",\n  \"contactEmail\": \"illaryhs@gmail.com\",\n  \"contactPhone\": \"888888888\"\n}"
+						},
+						"description": "UPDATE event -> licensing-service logs 'Evicted organization ... from the redis cache'."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', function(){ pm.response.to.have.status(200); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "5. License GET - cache MISS, new name",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{gateway}}/license/v1/organization/{{seededOrgId}}/license/{{licenseId}}/rest",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"license",
+								"v1",
+								"organization",
+								"{{seededOrgId}}",
+								"license",
+								"{{licenseId}}",
+								"rest"
+							]
+						},
+						"description": "Proves the stale entry was evicted: the response carries the new name, not the cached 'Ostock'."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', function(){ pm.response.to.have.status(200); });",
+									"var j = pm.response.json();",
+									"pm.test('organizationName is \"Ostock Distributed Cache\"', function(){ pm.expect(j.organizationName).to.eql('Ostock Distributed Cache'); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "6. License GET - cache HIT, new name",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{gateway}}/license/v1/organization/{{seededOrgId}}/license/{{licenseId}}/rest",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"license",
+								"v1",
+								"organization",
+								"{{seededOrgId}}",
+								"license",
+								"{{licenseId}}",
+								"rest"
+							]
+						},
+						"description": "Served from Redis again."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', function(){ pm.response.to.have.status(200); });",
+									"var j = pm.response.json();",
+									"pm.test('organizationName is \"Ostock Distributed Cache\"', function(){ pm.expect(j.organizationName).to.eql('Ostock Distributed Cache'); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "7. Restore organization name to 'Ostock'",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{gateway}}/organization/v1/organization/{{seededOrgId}}",
+							"host": [
+								"{{gateway}}"
+							],
+							"path": [
+								"organization",
+								"v1",
+								"organization",
+								"{{seededOrgId}}"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": \"{{seededOrgId}}\",\n  \"name\": \"Ostock\",\n  \"contactName\": \"Illary Huaylupo\",\n  \"contactEmail\": \"illaryhs@gmail.com\",\n  \"contactPhone\": \"888888888\"\n}"
+						},
+						"description": "Restores the seed data."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', function(){ pm.response.to.have.status(200); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "gateway",
+			"value": "http://localhost:8072"
+		},
+		{
+			"key": "seededOrgId",
+			"value": "e839ee96-28de-4f67-bb79-870ca89743a0"
+		},
+		{
+			"key": "licenseId",
+			"value": "279709ff-e6d5-4a54-8b55-a5c37542025b"
+		},
+		{
+			"key": "orgId",
+			"value": ""
+		}
+	]
+}
