@@ -1,0 +1,150 @@
+{
+  "info": {
+    "name": "PotterTravis_Assignment11_PostmanCollection",
+    "description": "Requests go through the gateway (8072). Each response carries a tmx-correlation-id header, which is the Sleuth traceId. Search it in Kibana (traceId:\"<id>\") and Zipkin (Search by trace ID).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gateway",
+      "value": "http://localhost:8072"
+    },
+    {
+      "key": "organizationId",
+      "value": "d898a142-de44-466c-8c88-9ceb2c2429d3"
+    },
+    {
+      "key": "licenseId",
+      "value": "f2a9c9d4-d2c0-44fa-97fe-724d77173c62"
+    }
+  ],
+  "item": [
+    {
+      "name": "PotterTravis_Assignment11_PostmanCollection",
+      "item": [
+        {
+          "name": "1. Organization service (gateway -> organization)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('traceId header present', () => pm.expect(pm.response.headers.has('tmx-correlation-id')).to.be.true);",
+                  "console.log('traceId: ' + pm.response.headers.get('tmx-correlation-id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/organization/v1/organization/{{organizationId}}",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "organization",
+                "v1",
+                "organization",
+                "{{organizationId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. License service (gateway -> licensing)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('traceId header present', () => pm.expect(pm.response.headers.has('tmx-correlation-id')).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/license/v1/organization/{{organizationId}}/license/{{licenseId}}",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "license",
+                "v1",
+                "organization",
+                "{{organizationId}}",
+                "license",
+                "{{licenseId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Cross-service trace (gateway -> licensing -> organization, Feign)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('organization data returned', () => pm.expect(pm.response.json().organizationName).to.exist);",
+                  "pm.test('traceId header present', () => pm.expect(pm.response.headers.has('tmx-correlation-id')).to.be.true);",
+                  "console.log('Search this in Kibana/Zipkin: ' + pm.response.headers.get('tmx-correlation-id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/license/v1/organization/{{organizationId}}/license/{{licenseId}}/feign",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "license",
+                "v1",
+                "organization",
+                "{{organizationId}}",
+                "license",
+                "{{licenseId}}",
+                "feign"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. Zipkin - look up trace (set traceId variable first)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9411/api/v2/trace/{{traceId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9411",
+              "path": [
+                "api",
+                "v2",
+                "trace",
+                "{{traceId}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
