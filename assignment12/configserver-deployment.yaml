@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: C:\Users\tsjsp\AppData\Local\Microsoft\WinGet\Packages\Kubernetes.kompose_Microsoft.Winget.Source_8wekyb3d8bbwe\kompose.exe convert
+    kompose.version: 1.39.0 (f90c0f540)
+  labels:
+    io.kompose.service: configserver
+  name: configserver
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: configserver
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: C:\Users\tsjsp\AppData\Local\Microsoft\WinGet\Packages\Kubernetes.kompose_Microsoft.Winget.Source_8wekyb3d8bbwe\kompose.exe convert
+        kompose.version: 1.39.0 (f90c0f540)
+      labels:
+        io.kompose.service: configserver
+    spec:
+      containers:
+        - env:
+            - name: ENCRYPT_KEY
+              value: fje83Ki8403Iod87dne7Yjsl3THueh48jfuO9j4U2hf64Lo
+          image: maruftuhin/configserver:0.0.1-SNAPSHOT
+          name: configserver
+          ports:
+            - containerPort: 8071
+              protocol: TCP
+      restartPolicy: Always

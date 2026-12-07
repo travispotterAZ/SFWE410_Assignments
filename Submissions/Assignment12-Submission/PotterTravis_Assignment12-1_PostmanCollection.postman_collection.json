@@ -1,0 +1,223 @@
+{
+  "info": {
+    "name": "PotterTravis_Assignment12-1_PostmanCollection",
+    "description": "Assignment 12 - microservices running in Kubernetes (minikube). Start the tunnel first: kubectl port-forward svc/gatewayserver 8072:8072. Every request goes through the gateway on 8072; if the port-forward is stopped, all requests fail to connect.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gateway",
+      "value": "http://localhost:8072"
+    },
+    {
+      "key": "organizationId",
+      "value": "d898a142-de44-466c-8c88-9ceb2c2429d3"
+    },
+    {
+      "key": "licenseId",
+      "value": "f2a9c9d4-d2c0-44fa-97fe-724d77173c62"
+    }
+  ],
+  "item": [
+    {
+      "name": "PotterTravis_Assignment12-1_PostmanCollection",
+      "item": [
+        {
+          "name": "1. Gateway health (port-forward check)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('gateway is UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/actuator/health",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "actuator",
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2. Gateway routes (discovered from Eureka)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().map(r => r.route_id);",
+                  "pm.test('organization-service route present', () => pm.expect(ids).to.include('organization-service'));",
+                  "pm.test('licensing-service route present', () => pm.expect(ids).to.include('licensing-service'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/actuator/gateway/routes",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "actuator",
+                "gateway",
+                "routes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Licensing health (config server, Postgres, Eureka)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const c = pm.response.json().components;",
+                  "pm.test('config server UP', () => pm.expect(c.clientConfigServer.status).to.eql('UP'));",
+                  "pm.test('Postgres (helm database) UP', () => pm.expect(c.db.status).to.eql('UP'));",
+                  "pm.test('Eureka discovery UP', () => pm.expect(c.discoveryComposite.status).to.eql('UP'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/license/actuator/health",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "license",
+                "actuator",
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "4. Organization service (gateway -> organization)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('correct organization returned', () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('organizationId')));",
+                  "pm.test('tmx-correlation-id header present', () => pm.expect(pm.response.headers.has('tmx-correlation-id')).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/organization/v1/organization/{{organizationId}}",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "organization",
+                "v1",
+                "organization",
+                "{{organizationId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "5. License service (gateway -> licensing)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('correct license returned', () => pm.expect(pm.response.json().licenseId).to.eql(pm.collectionVariables.get('licenseId')));",
+                  "pm.test('tmx-correlation-id header present', () => pm.expect(pm.response.headers.has('tmx-correlation-id')).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/license/v1/organization/{{organizationId}}/license/{{licenseId}}",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "license",
+                "v1",
+                "organization",
+                "{{organizationId}}",
+                "license",
+                "{{licenseId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "6. Cross-service call (gateway -> licensing -> organization, Feign)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('organization data filled in by organization service', () => pm.expect(pm.response.json().organizationName).to.eql('OptimaGrowth'));",
+                  "pm.test('tmx-correlation-id header present', () => pm.expect(pm.response.headers.has('tmx-correlation-id')).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/license/v1/organization/{{organizationId}}/license/{{licenseId}}/feign",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "license",
+                "v1",
+                "organization",
+                "{{organizationId}}",
+                "license",
+                "{{licenseId}}",
+                "feign"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

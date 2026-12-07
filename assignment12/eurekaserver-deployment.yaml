@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: C:\Users\tsjsp\AppData\Local\Microsoft\WinGet\Packages\Kubernetes.kompose_Microsoft.Winget.Source_8wekyb3d8bbwe\kompose.exe convert
+    kompose.version: 1.39.0 (f90c0f540)
+  labels:
+    io.kompose.service: eurekaserver
+  name: eurekaserver
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: eurekaserver
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: C:\Users\tsjsp\AppData\Local\Microsoft\WinGet\Packages\Kubernetes.kompose_Microsoft.Winget.Source_8wekyb3d8bbwe\kompose.exe convert
+        kompose.version: 1.39.0 (f90c0f540)
+      labels:
+        io.kompose.service: eurekaserver
+    spec:
+      containers:
+        - image: maruftuhin/eurekaserver:0.0.1-SNAPSHOT
+          name: eurekaserver
+          ports:
+            - containerPort: 8070
+              protocol: TCP
+      restartPolicy: Always

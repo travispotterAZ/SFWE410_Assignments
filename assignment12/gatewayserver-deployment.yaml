@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: C:\Users\tsjsp\AppData\Local\Microsoft\WinGet\Packages\Kubernetes.kompose_Microsoft.Winget.Source_8wekyb3d8bbwe\kompose.exe convert
+    kompose.version: 1.39.0 (f90c0f540)
+  labels:
+    io.kompose.service: gatewayserver
+  name: gatewayserver
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: gatewayserver
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: C:\Users\tsjsp\AppData\Local\Microsoft\WinGet\Packages\Kubernetes.kompose_Microsoft.Winget.Source_8wekyb3d8bbwe\kompose.exe convert
+        kompose.version: 1.39.0 (f90c0f540)
+      labels:
+        io.kompose.service: gatewayserver
+    spec:
+      containers:
+        - env:
+            - name: CONFIGSERVER_PORT
+              value: "8071"
+            - name: CONFIGSERVER_URI
+              value: http://configserver:8071
+            - name: EUREKASERVER_PORT
+              value: "8070"
+            - name: EUREKASERVER_URI
+              value: http://eurekaserver:8070/eureka/
+            - name: PROFILE
+              value: default
+            - name: SERVER_PORT
+              value: "8072"
+          image: maruftuhin/gatewayserver:0.0.1-SNAPSHOT
+          name: gatewayserver
+          ports:
+            - containerPort: 8072
+              protocol: TCP
+      restartPolicy: Always
